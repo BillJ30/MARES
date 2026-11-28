@@ -1,0 +1,23 @@
+# Render blueprint for the hosted MARES MCP server.
+# You can create the service by hand in the Render dashboard instead (see
+# mcp_server/REMOTE_SETUP.md); this file just lets Render set it up automatically
+# if you point it at the repo as a Blueprint.
+services:
+  - type: web
+    name: mares-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r mcp_server/requirements.txt
+    startCommand: python mcp_server/remote.py
+    healthCheckPath: /health
+    envVars:
+      # Your read-only database URL. Set this by hand in the Render dashboard;
+      # never commit it. sync:false keeps Render from expecting it in this file.
+      - key: DASHBOARD_DATABASE_URL
+        sync: false
+      # Render generates a long random secret and keeps it. Read it from the
+      # dashboard to build your connector URL.
+      - key: MARES_MCP_TOKEN
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.7"
