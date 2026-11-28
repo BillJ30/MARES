@@ -31,7 +31,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from server import mcp  # noqa: E402 - reuse the same tools, registered once
+from mcp.server.transport_security import TransportSecuritySettings  # noqa: E402
+
+from server import mcp  # type: ignore  # noqa: E402 - reuse the same tools, registered once
 
 TOKEN = os.environ.get("MARES_MCP_TOKEN")
 
@@ -79,6 +81,28 @@ class TokenGate:
         token = parse_qs(scope.get("query_string", b"").decode()).get("token")
         return token[0] if token else None
 
+
+def _allowed_hosts() -> list[str]:
+    """Host names this server answers to.
+
+    The MCP library protects against DNS rebinding by checking the Host header,
+    and by default trusts only localhost. Online, requests arrive addressed to the
+    public name (e.g. mares-fjk4.onrender.com), which Render exposes as
+    RENDER_EXTERNAL_HOSTNAME. MARES_PUBLIC_HOST overrides it on other hosts.
+    """
+    hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+    public = os.environ.get("MARES_PUBLIC_HOST") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+    if public:
+        hosts += [public, f"{public}:*"]
+    return hosts
+
+
+# Must be set before streamable_http_app() is built: the app reads it then.
+mcp.settings.transport_security = TransportSecuritySettings(
+    enable_dns_rebinding_protection=True,
+    allowed_hosts=_allowed_hosts(),
+    allowed_origins=["https://claude.ai", "http://localhost:*", "http://127.0.0.1:*"],
+)
 
 # streamable_http_app() serves the MCP endpoint at /mcp and carries its own
 # lifespan (the session manager); wrapping it preserves that lifespan.
