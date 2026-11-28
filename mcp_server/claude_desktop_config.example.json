@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mares": {
+      "command": "D:\\MarRes\\market-news-hub\\market-news-hub\\.venv\\Scripts\\python.exe",
+      "args": [
+        "D:\\MarRes\\market-news-hub\\market-news-hub\\mcp_server\\server.py"
+      ]
+    }
+  }
+}

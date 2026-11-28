@@ -245,8 +245,9 @@ The **Tests** workflow runs the full suite, including a Postgres 16 service with
 - [x] Step 2: group duplicate stories across sources (sentence embeddings + pgvector) and tag event types
 - [x] Step 3: Streamlit dashboard: latest stories, company pages, market pulse, pipeline health
 - [x] Step 4: "Ask MARES" retrieval-augmented chat over the stored news (pgvector + an LLM)
+- [x] Step 6: MCP server, so assistants like Claude can query MARES live ([mcp_server/](mcp_server/))
 - [ ] Step 5: short summaries and tone labels on each story
-- [ ] Step 6: MCP server, so assistants like Claude can query MARES
+- [ ] Step 7: "Talk to MARES" voice agent (ElevenLabs)
 - [ ] Public launch
 
 ## License
