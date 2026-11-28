@@ -79,13 +79,23 @@ A Streamlit app (`dashboard/`) reads the database and has four pages:
 | Page | What it shows |
 | --- | --- |
 | **Latest news** | One card per story with every source behind it, filterable by company, event type, time window and text search |
+| **Ask MARES** | A retrieval-augmented chat: ask a question in plain English and get an answer built only from the stored stories, with the sources it used |
 | **Company** | Stories per day for one company, its latest stories and its SEC filings |
 | **Market pulse** | Most covered companies, the mix of event types per day, the share of duplicate coverage, and recent filings such as leadership changes |
 | **Pipeline health** | Every collector run: status, run time, items saved, problems |
 
-| Market pulse | Company file | Pipeline health |
+| Ask MARES | Market pulse | Company file |
 | --- | --- | --- |
-| ![Market pulse](docs/market-pulse.png) | ![Company page](docs/company-page.png) | ![Pipeline health](docs/pipeline-health.png) |
+| ![Ask MARES](docs/ask-mares.png) | ![Market pulse](docs/market-pulse.png) | ![Company page](docs/company-page.png) |
+
+### The "Ask MARES" chat
+
+The chat embeds your question with the same model used for the headlines, uses pgvector to pull the most relevant
+stored stories, and hands only those to a language model to answer. It never uses outside knowledge, says when it
+has no news on a topic, and refuses price predictions or buy/sell advice. The model is reached through an
+OpenAI-compatible endpoint, so it runs on a free Google Gemini key by default and can switch to Groq or another
+provider by changing `LLM_BASE_URL` and `LLM_MODEL`. Leave `LLM_API_KEY` blank and the chat hides itself; the rest
+of the dashboard still works.
 
 Run it locally:
 
@@ -234,8 +244,10 @@ The **Tests** workflow runs the full suite, including a Postgres 16 service with
 - [x] Step 1: ingestion from EDGAR, RSS and Finnhub into Postgres on a schedule
 - [x] Step 2: group duplicate stories across sources (sentence embeddings + pgvector) and tag event types
 - [x] Step 3: Streamlit dashboard: latest stories, company pages, market pulse, pipeline health
-- [ ] Step 4: short summaries, tone labels (FinBERT) and Telegram alerts for important filings
-- [ ] Step 5: public launch
+- [x] Step 4: "Ask MARES" retrieval-augmented chat over the stored news (pgvector + an LLM)
+- [ ] Step 5: short summaries and tone labels on each story
+- [ ] Step 6: MCP server, so assistants like Claude can query MARES
+- [ ] Public launch
 
 ## License
 

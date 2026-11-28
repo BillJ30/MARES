@@ -14,6 +14,7 @@ ui.inject_theme()
 pages = st.navigation(
     [
         st.Page("page_latest.py", title="Front page", icon=":material/newspaper:", default=True),
+        st.Page("page_ask.py", title="Ask MARES", icon=":material/forum:"),
         st.Page("page_company.py", title="Companies", icon=":material/domain:"),
         st.Page("page_pulse.py", title="Market pulse", icon=":material/insights:"),
         st.Page("page_health.py", title="Pipeline health", icon=":material/monitor_heart:"),
