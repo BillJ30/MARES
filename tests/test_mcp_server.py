@@ -169,3 +169,20 @@ def test_search_news_uses_retrieve(monkeypatch):
     out = server.search_news("chip exports", days=10, limit=4)
     assert "A story" in out
     assert "https://example.com/s" in out
+
+
+def test_connection_uses_autocommit(monkeypatch):
+    """A long-lived connection must not hold a transaction (and its locks) open."""
+
+    class Conn:
+        autocommit = False
+
+        def execute(self, *_a, **_k):
+            return None
+
+    monkeypatch.setattr(server, "_conn", None)
+    monkeypatch.setattr(server, "_database_url", lambda: "postgresql://example")
+    monkeypatch.setattr(server.db, "connect", lambda _url: Conn())
+    conn = server._get_conn()
+    assert conn.autocommit is True
+    monkeypatch.setattr(server, "_conn", None)

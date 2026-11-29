@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from pathlib import Path
 
@@ -17,6 +18,9 @@ ITEM_COLUMNS = (
 )
 ROW_PLACEHOLDER = "(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 INSERT_CHUNK = 500  # rows per INSERT statement: one round trip instead of 500
+SCHEMA_LOCK_TIMEOUT = "10s"  # how long the schema step may wait for a table lock
+
+log = logging.getLogger("newshub")
 
 
 def connect(database_url: str) -> psycopg.Connection:
@@ -29,9 +33,26 @@ def connect(database_url: str) -> psycopg.Connection:
     return conn
 
 
-def apply_schema(conn: psycopg.Connection, path: Path = SCHEMA_PATH) -> None:
-    conn.execute(path.read_text(encoding="utf-8"))
-    conn.commit()
+def apply_schema(conn: psycopg.Connection, path: Path = SCHEMA_PATH, lock_timeout: str = SCHEMA_LOCK_TIMEOUT) -> bool:
+    """Apply schema.sql (idempotent). Returns False if it was skipped.
+
+    A few statements (enabling row level security, recreating the view) need a
+    brief exclusive lock on the tables. If a reader such as the dashboard or the
+    MCP server is mid-query, waiting could run into Supabase's statement timeout
+    and fail the whole run. Instead, wait at most `lock_timeout`; if the lock is
+    still busy, skip the step. The schema is already in place on every run after
+    the first, so collecting news carries on normally.
+    """
+    try:
+        # SET LOCAL lasts only for this transaction, so later queries are unaffected.
+        conn.execute(f"set local lock_timeout = '{lock_timeout}'")
+        conn.execute(path.read_text(encoding="utf-8"))
+        conn.commit()
+        return True
+    except psycopg.errors.LockNotAvailable:
+        conn.rollback()
+        log.warning("schema step skipped: tables were busy for %s (schema already applied)", lock_timeout)
+        return False
 
 
 def upsert_companies(conn: psycopg.Connection, companies: list[Company]) -> None:

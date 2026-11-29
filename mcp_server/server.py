@@ -89,7 +89,13 @@ def _get_conn():
             except Exception:  # noqa: BLE001
                 pass
             _conn = None
-    _conn = db.connect(_database_url())
+    conn = db.connect(_database_url())
+    # Autocommit: every query ends its own transaction straight away. Without it,
+    # the first query opens a transaction that this long-lived connection never
+    # closes, holding a read lock on news_items for as long as the server is awake
+    # and blocking the ingest job's schema step (it timed out after 2 minutes).
+    conn.autocommit = True
+    _conn = conn
     return _conn
 
 
