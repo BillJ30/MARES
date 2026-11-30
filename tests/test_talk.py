@@ -51,8 +51,10 @@ def test_floating_button_added_when_configured(monkeypatch):
     htmls = _run_floating(monkeypatch, GOOD_ID)
     assert len(htmls) == 1
     body = htmls[0].proto.body
-    assert f'agent-id="{GOOD_ID}"' in body
-    assert 'variant="compact"' in body
+    assert htmls[0].proto.unsafe_allow_javascript is True
+    assert f'"agent-id": "{GOOD_ID}"' in body
+    assert '"variant": "compact"' in body
+    assert "<elevenlabs-convai" not in body  # the tag itself would be stripped by st.html's sanitiser
 
 
 def test_floating_button_absent_without_agent(monkeypatch):
@@ -69,6 +71,7 @@ def test_widget_html_has_no_page_wide_styles():
     html = talk.widget_html(GOOD_ID)
     assert "<style" not in html  # it is injected into the real page, so it must not restyle it
     assert talk.WIDGET_SCRIPT in html
+    assert 'createElement("elevenlabs-convai")' in html
 
 
 def test_widget_html_rejects_bad_ids():

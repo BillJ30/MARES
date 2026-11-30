@@ -17,6 +17,7 @@ call length.
 from __future__ import annotations
 
 import os
+import json
 import re
 
 import streamlit as st
@@ -50,30 +51,52 @@ def agent_id() -> str | None:
     return value if AGENT_ID_PATTERN.match(value) else None
 
 
-def widget_html(agent: str) -> str:
-    """The floating ElevenLabs widget, styled to match the dashboard's blue theme.
+WIDGET_ATTRS = {
+    "variant": "compact",
+    "avatar-orb-color-1": "#3b82f6",
+    "avatar-orb-color-2": "#0b1b3a",
+    "action-text": "Talk to MARES",
+    "start-call-text": "Start talking",
+    "end-call-text": "End call",
+    "listening-text": "Listening...",
+    "speaking-text": "MARES is speaking",
+}
 
-    It is injected straight into the page (not into an iframe), so the widget
-    positions itself in the bottom-right corner over whatever page is open, like
-    the chat bubble on a company website. "compact" keeps it a small button until
-    someone clicks it.
+
+def widget_html(agent: str) -> str:
+    """A script that adds the floating ElevenLabs widget to the page.
+
+    Why a script rather than an <elevenlabs-convai> tag: st.html cleans its HTML
+    with DOMPurify, which removes tags it does not recognise, so the widget tag
+    never reached the page (the script loaded, but there was nothing to show).
+    Creating the element from the script avoids that.
+
+    The element is attached to document.body, not to the Streamlit block, so it
+    survives reruns and page switches: a call in progress keeps going when the
+    visitor clicks around. The guards stop it being added twice.
     """
     if not AGENT_ID_PATTERN.match(agent):
         raise ValueError("invalid agent id")
-    return f"""
-<elevenlabs-convai
-  agent-id="{agent}"
-  variant="compact"
-  avatar-orb-color-1="#3b82f6"
-  avatar-orb-color-2="#0b1b3a"
-  action-text="Talk to MARES"
-  start-call-text="Start talking"
-  end-call-text="End call"
-  listening-text="Listening..."
-  speaking-text="MARES is speaking"
-></elevenlabs-convai>
-<script src="{WIDGET_SCRIPT}" async type="text/javascript"></script>
-"""
+    attrs = json.dumps({"agent-id": agent, **WIDGET_ATTRS})
+    return f"""<script>
+(function () {{
+  var doc = document;
+  var widget = doc.querySelector("elevenlabs-convai");
+  if (!widget) {{
+    widget = doc.createElement("elevenlabs-convai");
+    doc.body.appendChild(widget);
+  }}
+  var attrs = {attrs};
+  Object.keys(attrs).forEach(function (name) {{ widget.setAttribute(name, attrs[name]); }});
+  if (!window.customElements.get("elevenlabs-convai") && !doc.getElementById("mares-convai-script")) {{
+    var script = doc.createElement("script");
+    script.id = "mares-convai-script";
+    script.src = "{WIDGET_SCRIPT}";
+    script.async = true;
+    doc.body.appendChild(script);
+  }}
+}})();
+</script>"""
 
 
 def render_floating_widget() -> bool:
