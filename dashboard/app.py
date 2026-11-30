@@ -6,6 +6,7 @@ Run locally:   streamlit run dashboard/app.py
 import streamlit as st
 
 import queries
+import talk
 import ui
 
 st.set_page_config(page_title="MARES · Nasdaq-100 news and SEC filings", page_icon=":material/newspaper:", layout="wide")
@@ -15,6 +16,7 @@ pages = st.navigation(
     [
         st.Page("page_latest.py", title="Front page", icon=":material/newspaper:", default=True),
         st.Page("page_ask.py", title="Ask MARES", icon=":material/forum:"),
+        st.Page("page_talk.py", title="Talk to MARES", icon=":material/graphic_eq:"),
         st.Page("page_company.py", title="Companies", icon=":material/domain:"),
         st.Page("page_pulse.py", title="Market pulse", icon=":material/insights:"),
         st.Page("page_health.py", title="Pipeline health", icon=":material/monitor_heart:"),
@@ -41,3 +43,6 @@ with st.sidebar:
     )
 
 pages.run()
+
+# The floating "Talk to MARES" voice button, shown on every page (bottom-right).
+talk.render_floating_widget()

@@ -14,7 +14,7 @@ streamlit_testing = pytest.importorskip("streamlit.testing.v1", reason="dashboar
 pytestmark = pytest.mark.skipif(not DB_URL, reason="set TEST_DATABASE_URL to run database tests")
 
 DASHBOARD = Path(__file__).resolve().parent.parent / "dashboard"
-PAGES = ["app.py", "page_latest.py", "page_company.py", "page_pulse.py", "page_health.py"]
+PAGES = ["app.py", "page_latest.py", "page_company.py", "page_pulse.py", "page_health.py", "page_talk.py"]
 
 
 @pytest.fixture(scope="module", autouse=True)

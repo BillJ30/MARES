@@ -1,5 +1,5 @@
 # Dashboard dependencies (Streamlit Community Cloud reads this file).
-streamlit>=1.50
+streamlit>=1.67  # st.html(unsafe_allow_javascript=...) for the floating voice button
 plotly>=5.20
 pandas>=2.0
 psycopg[binary]>=3.1
